@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fluxer Events / Calendar Mobile Design</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c2630;
+      --muted: #667482;
+      --quiet: #8b97a3;
+      --line: #d9e1e7;
+      --line-strong: #bdc9d2;
+      --bg: #f4f6f7;
+      --surface: #ffffff;
+      --surface-2: #f9faf8;
+      --accent: #0b756f;
+      --accent-dark: #075b56;
+      --accent-soft: #e8f5f3;
+      --blue: #315f9d;
+      --blue-soft: #eaf1fb;
+      --amber: #a95d08;
+      --amber-soft: #fbf1df;
+      --red: #a9433e;
+      --red-soft: #f9e9e7;
+      --green: #2f6f3e;
+      --green-soft: #eaf5ec;
+      --shadow: 0 18px 45px rgba(28, 38, 48, 0.12);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .page {
+      width: min(1220px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+      gap: 28px;
+      align-items: end;
+      padding: 18px 0 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: 44px;
+      line-height: 1.08;
+      font-weight: 750;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 26px;
+      line-height: 1.2;
+      font-weight: 720;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      line-height: 1.25;
+      font-weight: 720;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 760;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      margin-bottom: 10px;
+    }
+
+    .summary {
+      display: grid;
+      gap: 10px;
+    }
+
+    .summary p {
+      color: var(--ink);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .meta {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .meta span {
+      display: block;
+      font-size: 12px;
+      color: var(--quiet);
+      margin-bottom: 3px;
+    }
+
+    .meta strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .section {
+      margin-top: 34px;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 0.38fr);
+      gap: 24px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 5px 10px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .pill.accent {
+      background: var(--accent-soft);
+      border-color: #bbded9;
+      color: var(--accent-dark);
+    }
+
+    .screen-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      align-items: start;
+    }
+
+    .screen-block {
+      display: grid;
+      gap: 12px;
+      justify-items: center;
+    }
+
+    .screen-note {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .screen-note ul,
+    .content-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    .screen-note li,
+    .content-list li {
+      margin: 5px 0;
+    }
+
+    .phone {
+      width: 332px;
+      height: 704px;
+      background: #101820;
+      border: 1px solid #0b1117;
+      border-radius: 34px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--surface-2);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .phone-status {
+      height: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+      color: #1e2d38;
+      font-size: 11px;
+      font-weight: 760;
+    }
+
+    .status-dots {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .status-dots i {
+      width: 5px;
+      height: 5px;
+      display: block;
+      border-radius: 50%;
+      background: #25313b;
+    }
+
+    .app-bar {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .app-title {
+      display: grid;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .app-title strong {
+      display: block;
+      max-width: 188px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .app-title span {
+      color: var(--quiet);
+      font-size: 11px;
+    }
+
+    .icon-button {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 760;
+      font-size: 13px;
+    }
+
+    .icon-button.dark {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .phone-body {
+      height: calc(100% - 84px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .scroll {
+      height: 100%;
+      overflow: hidden;
+      padding: 14px;
+    }
+
+    .month-strip {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .day {
+      min-height: 44px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 11px;
+      color: var(--quiet);
+    }
+
+    .day strong {
+      display: block;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .day.active {
+      border-color: #7fc0bb;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .day.active strong {
+      color: var(--accent-dark);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .seg {
+      flex: 1;
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .seg.active {
+      color: var(--accent-dark);
+      border-color: #9ccdc9;
+      background: var(--accent-soft);
+    }
+
+    .event-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .event-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .event-card.ongoing {
+      border-color: #8cc7a0;
+      background: var(--green-soft);
+    }
+
+    .event-card.restricted {
+      border-style: dashed;
+      background: #fbfbfb;
+    }
+
+    .event-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .event-title {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .event-title strong {
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .event-title span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 760;
+      white-space: nowrap;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid #bdd0ea;
+    }
+
+    .tag.green {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: #c2dec8;
+    }
+
+    .tag.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: #ebd3aa;
+    }
+
+    .tag.red {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: #ecc2bd;
+    }
+
+    .avatar-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--surface);
+      display: inline-grid;
+      place-items: center;
+      background: #dae6ee;
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 760;
+      margin-left: -7px;
+    }
+
+    .avatar:first-child {
+      margin-left: 0;
+    }
+
+    .avatar.a {
+      background: #cfe7e4;
+    }
+
+    .avatar.b {
+      background: #f2d7ae;
+    }
+
+    .avatar.c {
+      background: #d4dbf3;
+    }
+
+    .avatar.d {
+      background: #efd1ce;
+    }
+
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 62px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-item {
+      display: grid;
+      gap: 2px;
+      place-items: center;
+      align-content: center;
+      color: var(--quiet);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .nav-item i {
+      width: 18px;
+      height: 18px;
+      display: block;
+      border: 2px solid currentColor;
+      border-radius: 5px;
+    }
+
+    .nav-item.active {
+      color: var(--accent-dark);
+    }
+
+    .sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      border: 1px solid var(--line);
+      box-shadow: 0 -18px 40px rgba(28, 38, 48, 0.18);
+      padding: 12px 14px 76px;
+    }
+
+    .handle {
+      width: 46px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--line-strong);
+      margin: 0 auto 14px;
+    }
+
+    .sheet-head {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sheet-head h3 {
+      font-size: 20px;
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    .field-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .field-row:last-child {
+      border-bottom: 0;
+    }
+
+    .field-row span {
+      color: var(--muted);
+    }
+
+    .field-row strong {
+      text-align: right;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .primary-action {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 16px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--surface);
+      font-weight: 760;
+      font-size: 14px;
+    }
+
+    .secondary-action {
+      min-height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-weight: 720;
+      font-size: 13px;
+    }
+
+    .form-flow {
+      display: grid;
+      gap: 12px;
+    }
+
+    .progress {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .progress i {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--line);
+    }
+
+    .progress i.active {
+      background: var(--accent);
+    }
+
+    .input {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .input span {
+      color: var(--quiet);
+      font-size: 11px;
+      font-weight: 720;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .input strong {
+      font-size: 14px;
+      font-weight: 680;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px;
+    }
+
+    .toggle-row div {
+      display: grid;
+      gap: 2px;
+    }
+
+    .toggle-row strong {
+      font-size: 13px;
+    }
+
+    .toggle-row span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .switch {
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--accent);
+      position: relative;
+      flex: 0 0 44px;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      right: 3px;
+      top: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--surface);
+    }
+
+    .guest-hero {
+      height: 154px;
+      display: grid;
+      align-content: end;
+      padding: 16px;
+      background:
+        linear-gradient(140deg, rgba(11, 117, 111, 0.18), transparent 58%),
+        #eef4f4;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .guest-hero h3 {
+      font-size: 21px;
+      margin: 0 0 4px;
+    }
+
+    .access-stack {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+    }
+
+    .notice {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 12px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .notice strong {
+      font-size: 14px;
+    }
+
+    .notice p {
+      font-size: 12px;
+    }
+
+    .notice.amber {
+      border-color: #ebd3aa;
+      background: var(--amber-soft);
+    }
+
+    .notice.red {
+      border-color: #ecc2bd;
+      background: var(--red-soft);
+    }
+
+    .admin-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .admin-row {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .admin-row .event-row {
+      align-items: center;
+    }
+
+    .audit {
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      padding-top: 7px;
+    }
+
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .flow-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      min-height: 154px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .flow-card strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .flow-card p {
+      font-size: 13px;
+    }
+
+    .num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      color: var(--surface);
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .decision {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .decision h3 {
+      color: var(--accent-dark);
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      text-align: left;
+      vertical-align: top;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .spec-table th {
+      background: #eef2f3;
+      font-weight: 760;
+      color: var(--ink);
+    }
+
+    .spec-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .spec-table td {
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 34px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 1120px) {
+      .screen-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .flow-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        width: min(100% - 24px, 520px);
+        padding-top: 18px;
+      }
+
+      header,
+      .section-head,
+      .screen-grid,
+      .decision-grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 32px;
+      }
+
+      h2 {
+        font-size: 23px;
+      }
+
+      .meta-grid,
+      .flow-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .phone {
+        width: min(332px, 100%);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div>
+        <div class="eyebrow">Fluxer issue #3 mobile design input</div>
+        <h1>Events and calendar flows for mobile communities</h1>
+        <div class="pill-row">
+          <span class="pill accent">Community calendar</span>
+          <span class="pill">RSVP sheets</span>
+          <span class="pill">Event creation</span>
+          <span class="pill">Temporary guests</span>
+          <span class="pill">Admin safety</span>
+        </div>
+      </div>
+      <div class="summary">
+        <p>This design package converts the event/calendar requirements into mobile screens, interaction rules, and data handoff notes.</p>
+        <div class="meta-grid">
+          <div class="meta">
+            <span>Primary viewport</span>
+            <strong>Mobile client</strong>
+          </div>
+          <div class="meta">
+            <span>Scope</span>
+            <strong>Design input</strong>
+          </div>
+          <div class="meta">
+            <span>Access model</span>
+            <strong>Channel-aware</strong>
+          </div>
+          <div class="meta">
+            <span>Safety</span>
+            <strong>Auditable events</strong>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Core Mobile Screens</h2>
+          <p>The screens focus on the paths that were missing from the desktop mockups: compact discovery, RSVP changes, event creation, external guest joining, and moderation review.</p>
+        </div>
+        <div class="screen-note">
+          <h3>Design intent</h3>
+          <p>Calendar details stay close to the channel context. Risky or multi-step actions use full-screen flows so the user can review permissions, time, and audit implications before confirming.</p>
+        </div>
+      </div>
+
+      <div class="screen-grid">
+        <article class="screen-block">
+          <div class="phone" aria-label="Community calendar mobile screen">
+            <div class="phone-screen">
+              <div class="phone-status"><span>9:41</span><span class="status-dots"><i></i><i></i><i></i></span></div>
+              <div class="app-bar">
+                <div class="icon-button">C</div>
+                <div class="app-title">
+                  <strong>Gaming / Calendar</strong>
+                  <span>Local time: Pacific</span>
+                </div>
+                <div class="icon-button dark">+</div>
+              </div>
+              <div class="phone-body">
+                <div class="scroll">
+                  <div class="toolbar">
+                    <div class="seg active">Week</div>
+                    <div class="seg">Month</div>
+                    <div class="seg">Going</div>
+                  </div>
+                  <div class="month-strip">
+                    <div class="day">Mon<strong>22</strong></div>
+                    <div class="day">Tue<strong>23</strong></div>
+                    <div class="day active">Wed<strong>24</strong></div>
+                    <div class="day">Thu<strong>25</strong></div>
+                    <div class="day">Fri<strong>26</strong></div>
+                    <div class="day">Sat<strong>27</strong></div>
+                    <div class="day">Sun<strong>28</strong></div>
+                  </div>
+                  <div class="event-list">
+                    <div class="event-card ongoing">
+                      <div class="event-row">
+                        <div class="event-title">
+                          <strong>Smash bracket warmup</strong>
+                          <span>Live now in Gaming VC</span>
+                        </div>
+                        <span class="tag green">Ongoing</span>
+                      </div>
+                      <div class="event-row">
+                        <div class="avatar-row"><span class="avatar a">M</span><span class="avatar b">J</span><span class="avatar c">A</span><span class="avatar d">+9</span></div>
+                        <span class="tag">I'm going</span>
+                      </div>
+                    </div>
+                    <div class="event-card">
+                      <div class="event-row">
+                        <div class="event-title">
+                          <strong>Karaoke queue night</strong>
+                          <span>8:00 PM - 10:00 PM in Karaoke</span>
+                        </div>
+                        <span class="tag amber">1h reminder</span>
+                      </div>
+                      <div class="event-row">
+                        <div class="avatar-row"><span class="avatar b">H</span><span class="avatar c">R</span><span class="avatar a">+4</span></div>
+                        <span class="tag">Tap to RSVP</span>
+                      </div>
+                    </div>
+                    <div class="event-card restricted">
+                      <div class="event-row">
+                        <div class="event-title">
+                          <strong>Mod playtest review</strong>
+                          <span>You do not have access to the event channel.</span>
+                        </div>
+                        <span class="tag red">Restricted</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <nav class="bottom-nav" aria-label="Mobile navigation">
+                  <div class="nav-item"><i></i><span>Chat</span></div>
+                  <div class="nav-item active"><i></i><span>Calendar</span></div>
+                  <div class="nav-item"><i></i><span>Journal</span></div>
+                  <div class="nav-item"><i></i><span>More</span></div>
+                </nav>
+              </div>
+            </div>
+          </div>
+          <div class="screen-note">
+            <h3>Community calendar</h3>
+            <ul>
+              <li>Calendar appears as a channel above rooms.</li>
+              <li>Event cards show local time and permission state.</li>
+              <li>Ongoing events make the location immediately tappable.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="screen-block">
+          <div class="phone" aria-label="Event detail mobile bottom sheet">
+            <div class="phone-screen">
+              <div class="phone-status"><span>9:41</span><span class="status-dots"><i></i><i></i><i></i></span></div>
+              <div class="app-bar">
+                <div class="icon-button">B</div>
+                <div class="app-title">
+                  <strong>Gaming / Calendar</strong>
+                  <span>Event details</span>
+                </div>
+                <div class="icon-button">x</div>
+              </div>
+              <div class="phone-body">
+                <div class="scroll">
+                  <div class="event-card">
+                    <div class="event-title">
+                      <strong>Karaoke queue night</strong>
+                      <span>Tonight at 8:00 PM</span>
+                    </div>
+                  </div>
+                  <div class="event-card">
+                    <div class="event-title">
+                      <strong>Mario Kart bracket</strong>
+                      <span>Saturday, 10:00 PM</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="sheet">
+                  <div class="handle"></div>
+                  <div class="sheet-head">
+                    <span class="tag amber">Starts in 58 min</span>
+                    <h3>Karaoke queue night</h3>
+                    <p>Open mic rotation in the Karaoke voice channel. Your mic starts muted.</p>
+                  </div>
+                  <div class="field-list">
+                    <div class="field-row"><span>Creator</span><strong>Hazel</strong></div>
+                    <div class="field-row"><span>When</span><strong>8:00 PM - 10:00 PM</strong></div>
+                    <div class="field-row"><span>Location</span><strong>Karaoke VC</strong></div>
+                    <div class="field-row"><span>Attendees</span><strong>17 going</strong></div>
+                    <div class="field-row"><span>Export</span><strong>Event link + CalDAV</strong></div>
+                  </div>
+                  <div class="primary-action">I'm Going</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="screen-note">
+            <h3>Event detail sheet</h3>
+            <ul>
+              <li>Sticky RSVP button avoids long-scroll friction.</li>
+              <li>Access errors are shown before the join time.</li>
+              <li>Export entry separates event link and calendar subscription.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="screen-block">
+          <div class="phone" aria-label="Create event mobile flow">
+            <div class="phone-screen">
+              <div class="phone-status"><span>9:41</span><span class="status-dots"><i></i><i></i><i></i></span></div>
+              <div class="app-bar">
+                <div class="icon-button">x</div>
+                <div class="app-title">
+                  <strong>Create event</strong>
+                  <span>Step 4 of 5</span>
+                </div>
+                <div class="icon-button">?</div>
+              </div>
+              <div class="phone-body">
+                <div class="scroll">
+                  <div class="progress"><i class="active"></i><i class="active"></i><i class="active"></i><i class="active"></i><i></i></div>
+                  <div class="form-flow">
+                    <div class="input">
+                      <span>Event name</span>
+                      <strong>Community stream watch</strong>
+                    </div>
+                    <div class="input">
+                      <span>Start / End</span>
+                      <strong>Sat, Jun 27, 9:00 PM - 10:00 PM</strong>
+                    </div>
+                    <div class="input">
+                      <span>Location</span>
+                      <strong>Streaming Room VC</strong>
+                    </div>
+                    <div class="toggle-row">
+                      <div>
+                        <strong>Password for guests</strong>
+                        <span>Applies to temporary account flow only.</span>
+                      </div>
+                      <div class="switch" aria-hidden="true"></div>
+                    </div>
+                    <div class="toggle-row">
+                      <div>
+                        <strong>Temporary guest access</strong>
+                        <span>Guests can join only during the event window.</span>
+                      </div>
+                      <div class="switch" aria-hidden="true"></div>
+                    </div>
+                    <div class="notice amber">
+                      <strong>Permission check</strong>
+                      <p>You can create events here through the Stream Host role. Changing role settings before submit will block creation.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="bottom-nav">
+                  <div class="nav-item active"><i></i><span>Basics</span></div>
+                  <div class="nav-item active"><i></i><span>Time</span></div>
+                  <div class="nav-item active"><i></i><span>Place</span></div>
+                  <div class="nav-item active"><i></i><span>Review</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="screen-note">
+            <h3>Create and edit</h3>
+            <ul>
+              <li>Full-screen wizard keeps validation visible.</li>
+              <li>Password and temporary guest access are advanced controls.</li>
+              <li>Creator is auto-RSVP'd but can later remove their attendance.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="screen-block">
+          <div class="phone" aria-label="External guest join mobile screen">
+            <div class="phone-screen">
+              <div class="phone-status"><span>9:41</span><span class="status-dots"><i></i><i></i><i></i></span></div>
+              <div class="guest-hero">
+                <span class="tag green">Live event</span>
+                <h3>Join Karaoke queue night</h3>
+                <p>Temporary access to Gaming / Karaoke until 10:00 PM.</p>
+              </div>
+              <div class="phone-body">
+                <div class="access-stack">
+                  <div class="notice">
+                    <strong>Choose how to join</strong>
+                    <p>Existing Fluxer users can sign in. Guests can set a one-time username and stay limited to this voice channel.</p>
+                  </div>
+                  <div class="input">
+                    <span>Guest username</span>
+                    <strong>JoeyFriend</strong>
+                  </div>
+                  <div class="input">
+                    <span>Password</span>
+                    <strong>Required by event host</strong>
+                  </div>
+                  <div class="secondary-action">Sign in to Fluxer</div>
+                  <div class="primary-action">Join as temporary guest</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="screen-note">
+            <h3>External sharing</h3>
+            <ul>
+              <li>Before start: show exact start time and block join.</li>
+              <li>During event: allow sign-in or temporary account.</li>
+              <li>After event: block rejoin and point back to the exporter.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="screen-block">
+          <div class="phone" aria-label="My Journal personal calendar">
+            <div class="phone-screen">
+              <div class="phone-status"><span>9:41</span><span class="status-dots"><i></i><i></i><i></i></span></div>
+              <div class="app-bar">
+                <div class="icon-button">J</div>
+                <div class="app-title">
+                  <strong>My Journal / Calendar</strong>
+                  <span>Events stored on home instance</span>
+                </div>
+                <div class="icon-button">E</div>
+              </div>
+              <div class="phone-body">
+                <div class="scroll">
+                  <div class="toolbar">
+                    <div class="seg active">Going</div>
+                    <div class="seg">Hosted</div>
+                    <div class="seg">Past</div>
+                  </div>
+                  <div class="event-list">
+                    <div class="event-card">
+                      <div class="event-row">
+                        <div class="event-title">
+                          <strong>Karaoke queue night</strong>
+                          <span>Gaming community - 8:00 PM</span>
+                        </div>
+                        <span class="tag">Export</span>
+                      </div>
+                      <div class="field-row"><span>Reminder</span><strong>1h and 5m before</strong></div>
+                    </div>
+                    <div class="event-card">
+                      <div class="event-row">
+                        <div class="event-title">
+                          <strong>Friend stream</strong>
+                          <span>External calendar import</span>
+                        </div>
+                        <span class="tag amber">No access</span>
+                      </div>
+                      <div class="notice amber">
+                        <strong>Access changed</strong>
+                        <p>You lost channel access. The event remains visible here, but location details are hidden.</p>
+                      </div>
+                    </div>
+                    <div class="event-card restricted">
+                      <div class="event-title">
+                        <strong>Concluded: Smash bracket</strong>
+                        <span>Greyed out and read-only after end time.</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <nav class="bottom-nav" aria-label="Mobile navigation">
+                  <div class="nav-item"><i></i><span>Chat</span></div>
+                  <div class="nav-item"><i></i><span>Calendar</span></div>
+                  <div class="nav-item active"><i></i><span>Journal</span></div>
+                  <div class="nav-item"><i></i><span>More</span></div>
+                </nav>
+              </div>
+            </div>
+          </div>
+          <div class="screen-note">
+            <h3>My Journal calendar</h3>
+            <ul>
+              <li>Aggregates subscribed events across communities.</li>
+              <li>Users can change RSVP without returning to the community.</li>
+              <li>Access loss is explicit and hides sensitive channel details.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="screen-block">
+          <div class="phone" aria-label="Mobile admin event safety screen">
+            <div class="phone-screen">
+              <div class="phone-status"><span>9:41</span><span class="status-dots"><i></i><i></i><i></i></span></div>
+              <div class="app-bar">
+                <div class="icon-button">A</div>
+                <div class="app-title">
+                  <strong>Admin / Event safety</strong>
+                  <span>Message Tools</span>
+                </div>
+                <div class="icon-button">F</div>
+              </div>
+              <div class="phone-body">
+                <div class="scroll">
+                  <div class="input">
+                    <span>Lookup</span>
+                    <strong>EventID, ChannelID, or ThreadID</strong>
+                  </div>
+                  <div class="admin-list">
+                    <div class="admin-row">
+                      <div class="event-row">
+                        <div class="event-title">
+                          <strong>Karaoke queue night</strong>
+                          <span>Gaming / Karaoke VC</span>
+                        </div>
+                        <span class="tag green">Event</span>
+                      </div>
+                      <div class="audit">Created by Hazel. Edited by Mod Kai. 17 attendees, 3 temporary guests, password enabled.</div>
+                    </div>
+                    <div class="admin-row">
+                      <div class="event-row">
+                        <div class="event-title">
+                          <strong>Flagged image report</strong>
+                          <span>Temporary guest: JoeyFriend</span>
+                        </div>
+                        <span class="tag red">Review</span>
+                      </div>
+                      <div class="secondary-action">Browse event assets</div>
+                      <div class="secondary-action">Delete event</div>
+                    </div>
+                    <div class="notice">
+                      <strong>Audit trail</strong>
+                      <p>Logs include create, edit, RSVP, export, password change, temporary guest join, and bot actions.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="bottom-nav">
+                  <div class="nav-item active"><i></i><span>Tools</span></div>
+                  <div class="nav-item"><i></i><span>Users</span></div>
+                  <div class="nav-item"><i></i><span>Reports</span></div>
+                  <div class="nav-item"><i></i><span>More</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="screen-note">
+            <h3>Safety and admin</h3>
+            <ul>
+              <li>Events are browsable like channels in admin tools.</li>
+              <li>Anonymous RSVP is anonymous to community members only.</li>
+              <li>Moderators can still see creators, custom edits, and voters.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Mobile Flow Map</h2>
+          <p>The flow keeps event discovery lightweight while moving creation, external access, and moderation into more explicit screens.</p>
+        </div>
+      </div>
+      <div class="flow-grid">
+        <div class="flow-card">
+          <span class="num">1</span>
+          <strong>Discover</strong>
+          <p>User opens a community calendar channel and sees visible events in local time, with inaccessible event locations labeled instead of hidden.</p>
+        </div>
+        <div class="flow-card">
+          <span class="num">2</span>
+          <strong>Commit</strong>
+          <p>Event detail sheet lets the user RSVP, export, inspect attendees, or open the location when the event becomes live.</p>
+        </div>
+        <div class="flow-card">
+          <span class="num">3</span>
+          <strong>Create</strong>
+          <p>Permitted users create or edit events through a full-screen flow with validation for time, location, recurrence, and temporary access.</p>
+        </div>
+        <div class="flow-card">
+          <span class="num">4</span>
+          <strong>Share</strong>
+          <p>Exporter can share a CalDAV subscription or a single event link that enforces early, live, password, and expired guest states.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Product Decisions</h2>
+          <p>These decisions turn the issue requirements into mobile rules that engineering and safety can implement consistently.</p>
+        </div>
+      </div>
+      <div class="decision-grid">
+        <div class="decision">
+          <h3>Access is visible</h3>
+          <p>Events a user can see remain on the calendar, but inaccessible locations display explicit no-access copy. This prevents confusion when an event exists but the channel is hidden.</p>
+        </div>
+        <div class="decision">
+          <h3>Guest access is scoped</h3>
+          <p>Temporary accounts are marked in-client and in admin, limited to the linked voice channel, and unable to upload media or embed links.</p>
+        </div>
+        <div class="decision">
+          <h3>Exports split by intent</h3>
+          <p>Calendar subscriptions and event invite links have different permissions, expirations, and audit needs, so they should not share one control.</p>
+        </div>
+        <div class="decision">
+          <h3>Moderation stays authoritative</h3>
+          <p>Anonymous means anonymous to the community. Admin and audit views still expose creator, custom option authors, voters, and temporary guests.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>State And Data Notes</h2>
+          <p>These fields are the minimum needed for the prototype states above and for the bot/admin parity described in the issue.</p>
+        </div>
+      </div>
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>Object</th>
+            <th>Mobile-facing fields</th>
+            <th>Audit and safety fields</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Calendar channel</td>
+            <td>Community ID, channel ID, visible event IDs, channel permissions, display order.</td>
+            <td>Creator role defaults, channel visibility changes, bot action source.</td>
+          </tr>
+          <tr>
+            <td>Event</td>
+            <td>Name, description, start/end UTC, local display time, location channel, recurrence, attendee count, RSVP state.</td>
+            <td>Creator, editors, edit history, password state, external export state, deleted/ended state.</td>
+          </tr>
+          <tr>
+            <td>External invite</td>
+            <td>Public event title, join window, password required state, guest username, sign-in route.</td>
+            <td>Exporter, generated URL, revocation state, temporary account IDs, IP/user-agent logging.</td>
+          </tr>
+          <tr>
+            <td>Temporary account</td>
+            <td>Display name, event scope, voice channel scope, call end behavior.</td>
+            <td>Cookie expiry, media restrictions, admin label, conversion prompt result, friend request target.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      Prepared as a static design package for Fluxer calendar/event mobile review. Open this file in a browser to inspect the screens at desktop and mobile widths.
+    </footer>
+  </main>
+</body>
+</html>
