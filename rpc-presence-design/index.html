@@ -1,0 +1,1265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fluxer RPC Presence Design</title>
+  <style>
+    :root {
+      --ink: #20272f;
+      --muted: #64717e;
+      --quiet: #87939e;
+      --bg: #f5f6f4;
+      --surface: #ffffff;
+      --surface-2: #f9faf7;
+      --line: #d8dfdd;
+      --line-strong: #bdc8c5;
+      --accent: #0c7564;
+      --accent-dark: #075849;
+      --accent-soft: #e8f4ef;
+      --blue: #2f5f9a;
+      --blue-soft: #e9f0fb;
+      --amber: #9b6308;
+      --amber-soft: #faf0de;
+      --red: #a8463f;
+      --red-soft: #f8e8e6;
+      --purple: #64529a;
+      --purple-soft: #eeeaf7;
+      --shadow: 0 18px 45px rgba(32, 39, 47, 0.12);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .page {
+      width: min(1220px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+      gap: 30px;
+      align-items: end;
+      padding: 20px 0 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 780px;
+      font-size: 44px;
+      line-height: 1.08;
+      font-weight: 760;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 26px;
+      line-height: 1.2;
+      font-weight: 730;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      line-height: 1.25;
+      font-weight: 720;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 760;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      letter-spacing: 0;
+    }
+
+    .summary {
+      display: grid;
+      gap: 12px;
+    }
+
+    .summary p {
+      color: var(--ink);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .meta {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .meta span {
+      display: block;
+      font-size: 12px;
+      color: var(--quiet);
+      margin-bottom: 3px;
+    }
+
+    .meta strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .pill {
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 690;
+      white-space: nowrap;
+    }
+
+    .pill.accent {
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      border-color: #b9dcd4;
+    }
+
+    .section {
+      margin-top: 34px;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 0.4fr);
+      gap: 24px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    .note {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .screens {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .screens > .note {
+      max-width: 720px;
+    }
+
+    .desktop-shell {
+      background: #11181f;
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .desktop {
+      min-height: 650px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 72px 230px minmax(0, 1fr) 270px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .rail {
+      background: #18232c;
+      padding: 14px 10px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .server-dot {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: #24323d;
+      color: #e8efee;
+      font-size: 13px;
+      font-weight: 760;
+    }
+
+    .server-dot.active {
+      background: var(--accent);
+    }
+
+    .sidebar {
+      background: #eef2f0;
+      border-right: 1px solid var(--line);
+      padding: 16px 12px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .channel-title {
+      font-size: 13px;
+      font-weight: 760;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .member {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    .member.hidden {
+      opacity: 0.66;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #dbe7e5;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .avatar.music {
+      background: #dae3f5;
+    }
+
+    .avatar.app {
+      background: #eadff5;
+    }
+
+    .avatar.off {
+      background: #e1e4e5;
+    }
+
+    .member strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    .activity-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .activity-line span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mini-icon {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      background: var(--accent);
+      flex: 0 0 14px;
+    }
+
+    .mini-icon.music {
+      background: var(--blue);
+      border-radius: 50%;
+    }
+
+    .mini-icon.app {
+      background: var(--purple);
+    }
+
+    .mini-icon.off {
+      background: var(--quiet);
+    }
+
+    .chat {
+      padding: 18px;
+      display: grid;
+      align-content: start;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+    }
+
+    .topbar strong {
+      font-size: 18px;
+    }
+
+    .chat-msg {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    .chat-msg p {
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .presence-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .activity-hero {
+      min-height: 138px;
+      display: grid;
+      align-content: end;
+      padding: 14px;
+      background:
+        linear-gradient(135deg, rgba(12, 117, 100, 0.22), transparent 58%),
+        #e7f0ee;
+    }
+
+    .activity-hero.music {
+      background:
+        linear-gradient(135deg, rgba(47, 95, 154, 0.2), transparent 58%),
+        #e8eef8;
+    }
+
+    .activity-hero.app {
+      background:
+        linear-gradient(135deg, rgba(100, 82, 154, 0.18), transparent 58%),
+        #f0edf6;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 760;
+      width: fit-content;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      border: 1px solid #b9dcd4;
+    }
+
+    .tag.blue {
+      color: var(--blue);
+      background: var(--blue-soft);
+      border-color: #bdd0ea;
+    }
+
+    .tag.purple {
+      color: var(--purple);
+      background: var(--purple-soft);
+      border-color: #d4caeb;
+    }
+
+    .tag.amber {
+      color: var(--amber);
+      background: var(--amber-soft);
+      border-color: #ead0a4;
+    }
+
+    .tag.red {
+      color: var(--red);
+      background: var(--red-soft);
+      border-color: #ebc0bb;
+    }
+
+    .card-body {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .card-body h3 {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .field {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-2);
+      padding: 9px;
+    }
+
+    .field span {
+      display: block;
+      color: var(--quiet);
+      font-size: 11px;
+      margin-bottom: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .field strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .button {
+      min-height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 760;
+    }
+
+    .button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--surface);
+    }
+
+    .panel {
+      border-left: 1px solid var(--line);
+      background: #f3f5f3;
+      padding: 16px 12px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .setting-row {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .setting-row div {
+      display: grid;
+      gap: 2px;
+    }
+
+    .setting-row strong {
+      font-size: 13px;
+    }
+
+    .setting-row span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .switch {
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--accent);
+      position: relative;
+      flex: 0 0 44px;
+    }
+
+    .switch.off {
+      background: var(--line-strong);
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      right: 3px;
+      top: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--surface);
+    }
+
+    .switch.off::after {
+      right: auto;
+      left: 3px;
+    }
+
+    .mobile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      align-items: start;
+      margin-top: 24px;
+    }
+
+    .phone {
+      width: 332px;
+      height: 704px;
+      background: #101820;
+      border: 1px solid #0b1117;
+      border-radius: 34px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin: 0 auto;
+    }
+
+    .phone-screen {
+      height: 100%;
+      background: var(--surface-2);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .phone-status {
+      height: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+      font-size: 11px;
+      font-weight: 760;
+    }
+
+    .dots {
+      display: flex;
+      gap: 3px;
+    }
+
+    .dots i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+
+    .app-bar {
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+    }
+
+    .app-title {
+      min-width: 0;
+      display: grid;
+      gap: 1px;
+    }
+
+    .app-title strong {
+      max-width: 196px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 15px;
+    }
+
+    .app-title span {
+      color: var(--quiet);
+      font-size: 11px;
+    }
+
+    .icon-button {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 760;
+    }
+
+    .phone-body {
+      height: calc(100% - 84px);
+      overflow: hidden;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .mobile-activity {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .mobile-activity .member {
+      border: 0;
+      padding: 0;
+      background: transparent;
+    }
+
+    .progress {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--line);
+      overflow: hidden;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 58%;
+      background: var(--blue);
+      border-radius: inherit;
+    }
+
+    .notice {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 12px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .notice p {
+      font-size: 12px;
+    }
+
+    .notice.amber {
+      border-color: #ead0a4;
+      background: var(--amber-soft);
+    }
+
+    .notice.red {
+      border-color: #ebc0bb;
+      background: var(--red-soft);
+    }
+
+    .screen-note {
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .screen-note ul,
+    .content-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    .screen-note li,
+    .content-list li {
+      margin: 5px 0;
+    }
+
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .decision {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      min-height: 158px;
+    }
+
+    .decision h3 {
+      color: var(--accent-dark);
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      text-align: left;
+      vertical-align: top;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .spec-table th {
+      background: #eef2f0;
+      color: var(--ink);
+      font-weight: 760;
+    }
+
+    .spec-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .spec-table td {
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 34px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 1120px) {
+      .screens,
+      .mobile-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .desktop {
+        grid-template-columns: 64px 210px minmax(0, 1fr);
+      }
+
+      .panel {
+        display: none;
+      }
+
+      .decision-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        width: min(100% - 24px, 520px);
+        padding-top: 18px;
+      }
+
+      header,
+      .section-head {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 32px;
+      }
+
+      h2 {
+        font-size: 23px;
+      }
+
+      .meta-grid,
+      .decision-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .desktop-shell {
+        overflow: auto;
+      }
+
+      .desktop {
+        width: 860px;
+      }
+
+      .phone {
+        width: min(332px, 100%);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div>
+        <div class="eyebrow">Fluxer issue #8 RPC presence proposal</div>
+        <h1>Rich presence for games, music, and software</h1>
+        <div class="pill-row">
+          <span class="pill accent">Desktop RPC</span>
+          <span class="pill">Mobile display</span>
+          <span class="pill">Privacy controls</span>
+          <span class="pill">Server events</span>
+          <span class="pill">Bot parity</span>
+        </div>
+      </div>
+      <div class="summary">
+        <p>This proposal fills in the TBD for RPC by defining product surfaces, privacy defaults, data shape, and state behavior.</p>
+        <div class="meta-grid">
+          <div class="meta"><span>Primary use</span><strong>Show activity</strong></div>
+          <div class="meta"><span>Clients</span><strong>Desktop and mobile</strong></div>
+          <div class="meta"><span>Server role</span><strong>Sanitize and fan out</strong></div>
+          <div class="meta"><span>Default stance</span><strong>Opt-in details</strong></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Desktop Review Prototype</h2>
+          <p>Desktop detects activity, but the UI keeps presence compact in member lists and expanded only in profile-level surfaces.</p>
+        </div>
+        <div class="note">
+          <h3>Key rule</h3>
+          <p>Fluxer should broadcast sanitized activity labels, not raw local process names, window titles, file paths, project paths, or URLs.</p>
+        </div>
+      </div>
+      <div class="screens">
+        <div class="desktop-shell" aria-label="Desktop rich presence prototype">
+          <div class="desktop">
+            <aside class="rail">
+              <div class="server-dot active">FX</div>
+              <div class="server-dot">GM</div>
+              <div class="server-dot">MU</div>
+              <div class="server-dot">+</div>
+            </aside>
+            <aside class="sidebar">
+              <div class="channel-title">Members with activity</div>
+              <div class="member">
+                <div class="avatar">M</div>
+                <div>
+                  <strong>Megan</strong>
+                  <div class="activity-line"><i class="mini-icon"></i><span>Playing Starforge</span></div>
+                </div>
+              </div>
+              <div class="member">
+                <div class="avatar music">R</div>
+                <div>
+                  <strong>Riley</strong>
+                  <div class="activity-line"><i class="mini-icon music"></i><span>Listening to Night Drive</span></div>
+                </div>
+              </div>
+              <div class="member">
+                <div class="avatar app">A</div>
+                <div>
+                  <strong>Alex</strong>
+                  <div class="activity-line"><i class="mini-icon app"></i><span>Working in Figma</span></div>
+                </div>
+              </div>
+              <div class="member hidden">
+                <div class="avatar off">J</div>
+                <div>
+                  <strong>Joey</strong>
+                  <div class="activity-line"><i class="mini-icon off"></i><span>Activity hidden here</span></div>
+                </div>
+              </div>
+            </aside>
+            <section class="chat">
+              <div class="topbar">
+                <strong># lobby</strong>
+                <span class="tag">Presence enabled</span>
+              </div>
+              <div class="chat-msg">
+                <div class="avatar">M</div>
+                <div>
+                  <strong>Megan</strong>
+                  <p>Anyone want to join a quick match after this round?</p>
+                </div>
+              </div>
+              <div class="presence-card">
+                <div class="activity-hero">
+                  <span class="tag">Game activity</span>
+                </div>
+                <div class="card-body">
+                  <h3>Starforge Arena</h3>
+                  <p>Megan is in ranked squads. Join is available to friends in this community.</p>
+                  <div class="field-grid">
+                    <div class="field"><span>Mode</span><strong>Ranked squads</strong></div>
+                    <div class="field"><span>Party</span><strong>3 of 5</strong></div>
+                    <div class="field"><span>Elapsed</span><strong>42 minutes</strong></div>
+                    <div class="field"><span>Audience</span><strong>Friends here</strong></div>
+                  </div>
+                  <div class="actions">
+                    <div class="button primary">Ask to join</div>
+                    <div class="button">Hide this app</div>
+                  </div>
+                </div>
+              </div>
+              <div class="presence-card">
+                <div class="activity-hero music">
+                  <span class="tag blue">Music activity</span>
+                </div>
+                <div class="card-body">
+                  <h3>Night Drive</h3>
+                  <p>Riley is listening through a linked provider. Listen-along is available only when provider terms allow it.</p>
+                  <div class="actions">
+                    <div class="button primary">Listen along</div>
+                    <div class="button">Open profile</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <aside class="panel">
+              <h3>RPC privacy</h3>
+              <div class="setting-row">
+                <div><strong>Enable RPC</strong><span>Broadcast sanitized activity</span></div>
+                <div class="switch"></div>
+              </div>
+              <div class="setting-row">
+                <div><strong>Show project names</strong><span>Opt-in for software presence</span></div>
+                <div class="switch off"></div>
+              </div>
+              <div class="setting-row">
+                <div><strong>This community</strong><span>Friends and members</span></div>
+                <span class="tag">Allowed</span>
+              </div>
+              <div class="setting-row">
+                <div><strong>Unknown apps</strong><span>Require review first</span></div>
+                <span class="tag amber">Blocked</span>
+              </div>
+              <div class="setting-row">
+                <div><strong>Stale timeout</strong><span>No update for 90 seconds</span></div>
+                <span class="tag">Hide</span>
+              </div>
+            </aside>
+          </div>
+        </div>
+        <div class="note">
+          <h3>Desktop behavior</h3>
+          <ul class="content-list">
+            <li>Desktop client detects activity and lets users approve each app.</li>
+            <li>Member lists show one compact line; expanded cards live in profiles, DMs, and hover popouts.</li>
+            <li>Actions depend on app type: ask to join, spectate, listen, open profile, hide app.</li>
+            <li>Community policy can remove display surfaces without disabling the user's global RPC.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Mobile Surfaces</h2>
+          <p>Mobile is primarily a display and control surface. It should expose enough activity context without pretending to detect local desktop apps.</p>
+        </div>
+      </div>
+      <div class="mobile-grid">
+        <article>
+          <div class="phone" aria-label="Mobile profile presence card">
+            <div class="phone-screen">
+              <div class="phone-status"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+              <div class="app-bar">
+                <div class="icon-button">M</div>
+                <div class="app-title"><strong>Megan</strong><span>Profile</span></div>
+                <div class="icon-button">x</div>
+              </div>
+              <div class="phone-body">
+                <div class="mobile-activity">
+                  <div class="member">
+                    <div class="avatar">M</div>
+                    <div>
+                      <strong>Megan</strong>
+                      <div class="activity-line"><i class="mini-icon"></i><span>Playing Starforge Arena</span></div>
+                    </div>
+                  </div>
+                  <div class="activity-hero"></div>
+                  <span class="tag">Game activity</span>
+                  <h3>Ranked squads</h3>
+                  <p>Party is open to friends in Gaming. Activity is 42 minutes old.</p>
+                  <div class="actions">
+                    <div class="button primary">Ask to join</div>
+                    <div class="button">Hide app</div>
+                  </div>
+                </div>
+                <div class="notice amber">
+                  <strong>Community policy</strong>
+                  <p>Join actions can be disabled by community settings even when presence remains visible.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="screen-note">
+            <h3>Profile card</h3>
+            <ul>
+              <li>One activity card at a time.</li>
+              <li>Primary action first, hide control second.</li>
+              <li>No raw app/window details on mobile.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article>
+          <div class="phone" aria-label="Mobile music presence card">
+            <div class="phone-screen">
+              <div class="phone-status"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+              <div class="app-bar">
+                <div class="icon-button">R</div>
+                <div class="app-title"><strong>Riley</strong><span>Listening now</span></div>
+                <div class="icon-button">...</div>
+              </div>
+              <div class="phone-body">
+                <div class="mobile-activity">
+                  <div class="activity-hero music"></div>
+                  <span class="tag blue">Music</span>
+                  <h3>Night Drive</h3>
+                  <p>Riley is listening through Soundline. Provider allows preview and listen-along.</p>
+                  <div class="progress"><span></span></div>
+                  <div class="field-grid">
+                    <div class="field"><span>Artist</span><strong>Arc Relay</strong></div>
+                    <div class="field"><span>Progress</span><strong>2:14 / 3:49</strong></div>
+                  </div>
+                  <div class="actions">
+                    <div class="button primary">Listen along</div>
+                    <div class="button">Open source</div>
+                  </div>
+                </div>
+                <div class="notice">
+                  <strong>Fallback</strong>
+                  <p>If provider terms do not allow listen-along, show track metadata only and remove the action.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="screen-note">
+            <h3>Music state</h3>
+            <ul>
+              <li>Progress is optional and expires quickly.</li>
+              <li>Provider action appears only when allowed.</li>
+              <li>Track artwork must come from trusted metadata.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article>
+          <div class="phone" aria-label="Mobile RPC settings screen">
+            <div class="phone-screen">
+              <div class="phone-status"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+              <div class="app-bar">
+                <div class="icon-button">P</div>
+                <div class="app-title"><strong>RPC privacy</strong><span>Activity sharing</span></div>
+                <div class="icon-button">?</div>
+              </div>
+              <div class="phone-body">
+                <div class="setting-row">
+                  <div><strong>Share activity</strong><span>Desktop client only</span></div>
+                  <div class="switch"></div>
+                </div>
+                <div class="setting-row">
+                  <div><strong>Games</strong><span>Friends and shared communities</span></div>
+                  <span class="tag">On</span>
+                </div>
+                <div class="setting-row">
+                  <div><strong>Music</strong><span>Friends only</span></div>
+                  <span class="tag blue">Friends</span>
+                </div>
+                <div class="setting-row">
+                  <div><strong>Software</strong><span>App name only</span></div>
+                  <span class="tag purple">Limited</span>
+                </div>
+                <div class="setting-row">
+                  <div><strong>Project details</strong><span>Window titles and URLs</span></div>
+                  <div class="switch off"></div>
+                </div>
+                <div class="notice red">
+                  <strong>First-run consent</strong>
+                  <p>Do not broadcast anything until the user approves the first activity app.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="screen-note">
+            <h3>Mobile settings</h3>
+            <ul>
+              <li>Mobile can manage all RPC privacy settings.</li>
+              <li>Per-app decisions are available after desktop detection.</li>
+              <li>Software details stay off by default.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Design Decisions</h2>
+          <p>The main product risk is not rendering a status line; it is preventing activity metadata from becoming accidental surveillance.</p>
+        </div>
+      </div>
+      <div class="decision-grid">
+        <div class="decision">
+          <h3>Consent before broadcast</h3>
+          <p>The desktop client should detect locally, then ask before the first public broadcast for each app category.</p>
+        </div>
+        <div class="decision">
+          <h3>Sanitized app records</h3>
+          <p>Servers receive app IDs, safe labels, timestamps, and action metadata, not raw process paths or window names.</p>
+        </div>
+        <div class="decision">
+          <h3>Audience is explicit</h3>
+          <p>Users can scope games, music, and software to friends, shared communities, one community, or nobody.</p>
+        </div>
+        <div class="decision">
+          <h3>Fast expiry</h3>
+          <p>Activity should become stale after missed heartbeats and disappear from public views without manual cleanup.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Implementation Shape</h2>
+          <p>A minimal implementation can be built without locking Fluxer into one provider or one desktop platform.</p>
+        </div>
+      </div>
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th>Responsibilities</th>
+            <th>Non-goals</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Desktop client</td>
+            <td>Detect allowlisted apps, collect safe metadata, apply user settings, sign and send heartbeat updates.</td>
+            <td>No public broadcast of raw local process, path, window title, file name, or URL data.</td>
+          </tr>
+          <tr>
+            <td>Home instance</td>
+            <td>Store current sanitized activity, enforce audience rules, expire stale activity, fan out federation diffs.</td>
+            <td>No long-term storage of detailed activity history unless the user opts into local analytics later.</td>
+          </tr>
+          <tr>
+            <td>Remote instance</td>
+            <td>Display only activity visible to users in that remote context and honor community-level display policy.</td>
+            <td>No ability to request hidden activity details from the user's home instance.</td>
+          </tr>
+          <tr>
+            <td>Bot/API</td>
+            <td>Receive `presence.rpc.*` events visible to the bot, with app type, safe label, action availability, and stale updates.</td>
+            <td>No privileged access to hidden activities, private audiences, invite secrets, or raw desktop metadata.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Event Payload Draft</h2>
+          <p>This shape keeps the API useful while preserving the privacy boundaries above.</p>
+        </div>
+      </div>
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Example</th>
+            <th>Rule</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>`activity_type`</td>
+            <td>`game`, `music`, `software`, `streaming`</td>
+            <td>Required and chosen from an allowlisted enum.</td>
+          </tr>
+          <tr>
+            <td>`safe_label`</td>
+            <td>`Starforge Arena`</td>
+            <td>Sanitized app label. Never a local executable path.</td>
+          </tr>
+          <tr>
+            <td>`details`</td>
+            <td>`Ranked squads`, `Arc Relay - Night Drive`</td>
+            <td>Optional. Must be user-approved and provider-safe.</td>
+          </tr>
+          <tr>
+            <td>`actions`</td>
+            <td>`ask_to_join`, `listen_along`, `open_profile`</td>
+            <td>Rendered only when audience, provider, and community policy allow it.</td>
+          </tr>
+          <tr>
+            <td>`expires_at`</td>
+            <td>`now + 90 seconds`</td>
+            <td>Required. Clients refresh before expiry; servers hide stale activity.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      Prepared as a static RPC presence design package for Fluxer issue #8. Open this file in a browser to inspect the desktop and mobile surfaces.
+    </footer>
+  </main>
+</body>
+</html>
