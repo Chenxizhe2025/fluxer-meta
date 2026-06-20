@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fluxer Threads Desktop Spec</title>
+  <style>
+    :root {
+      --bg: #101114;
+      --panel: #181a20;
+      --panel-2: #20232b;
+      --panel-3: #292d37;
+      --line: #363b47;
+      --line-soft: #2b303a;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --soft: #cbd2dc;
+      --accent: #7bd7ff;
+      --accent-2: #b1f2cf;
+      --danger: #ff8b8b;
+      --warn: #ffd37b;
+      --purple: #b9a7ff;
+      --radius: 8px;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 72px 248px minmax(420px, 1fr) 360px;
+      background:
+        linear-gradient(90deg, rgba(123, 215, 255, 0.08), transparent 32%),
+        var(--bg);
+    }
+
+    .rail {
+      background: #0b0c0f;
+      border-right: 1px solid #1d2027;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .server {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: var(--panel-2);
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .server.active {
+      background: var(--accent);
+      color: #062331;
+    }
+
+    .sidebar {
+      background: #15171d;
+      border-right: 1px solid #242934;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .community {
+      position: relative;
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .community h1 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .community button {
+      margin-top: 10px;
+      background: transparent;
+      color: var(--muted);
+      padding: 0;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .rollout {
+      position: absolute;
+      top: 52px;
+      left: 18px;
+      width: 210px;
+      padding: 12px;
+      border: 1px solid rgba(123, 215, 255, 0.45);
+      background: #1e2730;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      z-index: 5;
+    }
+
+    .rollout.hidden {
+      display: none;
+    }
+
+    .rollout strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .rollout span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .channels {
+      padding: 14px 10px;
+      overflow: auto;
+    }
+
+    .section-label {
+      padding: 10px 8px 6px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .channel,
+    .thread-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: var(--radius);
+      padding: 8px 9px;
+      color: var(--soft);
+      background: transparent;
+      min-height: 36px;
+    }
+
+    .channel.active,
+    .thread-row.active {
+      background: var(--panel-2);
+      color: var(--text);
+    }
+
+    .thread-row {
+      position: relative;
+      margin-left: 20px;
+      width: calc(100% - 20px);
+      font-size: 13px;
+    }
+
+    .thread-row::before {
+      content: "";
+      position: absolute;
+      left: -10px;
+      top: -8px;
+      bottom: 50%;
+      width: 9px;
+      border-left: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      border-bottom-left-radius: 6px;
+    }
+
+    .thread-row.preview {
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .thread-row.hidden {
+      display: none;
+    }
+
+    .chip {
+      margin-left: auto;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #101114;
+      background: var(--accent-2);
+      white-space: nowrap;
+    }
+
+    .chip.preview {
+      color: var(--text);
+      background: #39404d;
+    }
+
+    .chip.closed {
+      background: var(--warn);
+      color: #271900;
+    }
+
+    .chip.archived {
+      background: var(--purple);
+      color: #19142f;
+    }
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #111319;
+    }
+
+    .topbar {
+      height: 64px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 20px;
+      background: rgba(17, 19, 25, 0.92);
+      position: sticky;
+      top: 0;
+      z-index: 3;
+    }
+
+    .top-title {
+      min-width: 0;
+    }
+
+    .top-title strong {
+      display: block;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .top-title span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .icon-button {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius);
+      background: var(--panel-2);
+      display: grid;
+      place-items: center;
+      color: var(--soft);
+    }
+
+    .icon-button.active,
+    .icon-button:hover {
+      background: #26313b;
+      color: var(--accent);
+    }
+
+    #admin-mode {
+      width: auto;
+      padding: 0 10px;
+    }
+
+    .top-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+      position: relative;
+    }
+
+    .messages {
+      padding: 24px;
+      overflow: auto;
+      flex: 1;
+    }
+
+    .message {
+      position: relative;
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius);
+    }
+
+    .message:hover,
+    .message.focused {
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #0d1218;
+      background: var(--accent);
+    }
+
+    .message h2 {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .message time {
+      margin-left: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .message p {
+      margin: 6px 0 0;
+      color: var(--soft);
+      line-height: 1.5;
+      max-width: 760px;
+    }
+
+    .hover-actions {
+      position: absolute;
+      right: 14px;
+      top: -12px;
+      display: flex;
+      gap: 4px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(3px);
+      pointer-events: none;
+      transition: opacity 120ms ease, transform 120ms ease;
+    }
+
+    .message:hover .hover-actions,
+    .message.focused .hover-actions {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .hover-actions button {
+      width: 30px;
+      height: 28px;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .hover-actions button:hover {
+      background: var(--panel-3);
+      color: var(--text);
+    }
+
+    .thread-card {
+      margin: 8px 0 10px 64px;
+      max-width: 720px;
+      border: 1px solid rgba(123, 215, 255, 0.7);
+      border-radius: var(--radius);
+      background: rgba(123, 215, 255, 0.06);
+      padding: 12px 14px;
+      position: relative;
+      display: grid;
+      gap: 8px;
+    }
+
+    .thread-card::before {
+      content: "";
+      position: absolute;
+      left: -28px;
+      top: -20px;
+      width: 22px;
+      height: 42px;
+      border-left: 1px solid rgba(123, 215, 255, 0.55);
+      border-bottom: 1px solid rgba(123, 215, 255, 0.55);
+      border-bottom-left-radius: 10px;
+    }
+
+    .thread-card .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .thread-card strong {
+      font-size: 14px;
+    }
+
+    .thread-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    .primary,
+    .secondary {
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #062331;
+    }
+
+    .secondary {
+      background: var(--panel-2);
+      color: var(--soft);
+      border: 1px solid var(--line);
+    }
+
+    .composer {
+      border-top: 1px solid var(--line-soft);
+      padding: 16px 20px 20px;
+      background: #111319;
+    }
+
+    .composer-box {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .composer-box input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: var(--text);
+    }
+
+    .slash-hint {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .inspector {
+      border-left: 1px solid var(--line-soft);
+      background: #15171d;
+      min-width: 0;
+      overflow: auto;
+    }
+
+    .panel {
+      padding: 18px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 14px;
+    }
+
+    .panel p,
+    .panel li {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .panel ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .state-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .state-card {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .state-card strong {
+      font-size: 13px;
+    }
+
+    .state-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .dropdown {
+      position: absolute;
+      right: 0;
+      top: 44px;
+      width: 360px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      padding: 10px;
+      display: none;
+      z-index: 10;
+    }
+
+    .dropdown.open {
+      display: block;
+    }
+
+    .dropdown h3 {
+      margin: 2px 4px 10px;
+      font-size: 13px;
+    }
+
+    .thread-list-row {
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      gap: 10px;
+      padding: 10px;
+      border-radius: var(--radius);
+      background: transparent;
+      text-align: left;
+      width: 100%;
+    }
+
+    .thread-list-row:hover {
+      background: var(--panel-2);
+    }
+
+    .thread-list-row strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .thread-list-row span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      width: min(520px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .modal h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      color: var(--soft);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .field input,
+    .field select {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #101319;
+      color: var(--text);
+      padding: 10px;
+      outline: 0;
+    }
+
+    .preview-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: #11151b;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .error {
+      color: var(--danger);
+      font-size: 12px;
+      min-height: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .admin {
+      display: none;
+      grid-column: 1 / -1;
+      min-height: 100vh;
+      background: #f5f7fb;
+      color: #1c2430;
+      padding: 28px;
+    }
+
+    .admin.open {
+      display: block;
+    }
+
+    .admin-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .admin-card {
+      background: #ffffff;
+      border: 1px solid #d8deea;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(29, 44, 76, 0.08);
+    }
+
+    .admin-card h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    .admin-row {
+      display: grid;
+      grid-template-columns: 160px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px solid #e6ebf3;
+      font-size: 14px;
+    }
+
+    .admin-row:first-of-type {
+      border-top: 0;
+    }
+
+    .admin input {
+      border: 1px solid #cdd5e3;
+      border-radius: 8px;
+      padding: 10px;
+      min-width: 0;
+      color: #1c2430;
+      background: #ffffff;
+    }
+
+    .admin .primary {
+      color: #062331;
+    }
+
+    .tree {
+      display: grid;
+      gap: 8px;
+    }
+
+    .tree-row {
+      border: 1px solid #d8deea;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      gap: 12px;
+      align-items: center;
+      background: #ffffff;
+    }
+
+    .tree-row.category {
+      border: 0;
+      padding: 4px 0;
+      color: #637083;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .tree-row.thread {
+      margin-left: 26px;
+      min-height: 34px;
+      padding: 7px 12px;
+      background: #f8fbff;
+      border-style: dashed;
+      font-size: 13px;
+    }
+
+    .hidden-app {
+      display: none;
+    }
+
+    @media (max-width: 1120px) {
+      .app {
+        grid-template-columns: 64px 220px minmax(360px, 1fr);
+      }
+
+      .inspector {
+        display: none;
+      }
+    }
+
+    @media (max-width: 760px) {
+      html,
+      body {
+        overflow-x: hidden;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+        width: 100vw;
+        overflow-x: hidden;
+      }
+
+      .rail,
+      .sidebar {
+        display: none;
+      }
+
+      .topbar {
+        padding: 0 12px;
+        gap: 8px;
+        overflow: hidden;
+      }
+
+      .top-title {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .top-title strong,
+      .top-title span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .top-actions {
+        margin-left: 0;
+        gap: 4px;
+      }
+
+      .top-actions .icon-button:not(#thread-browser-button):not(#admin-mode) {
+        display: none;
+      }
+
+      #top-chip {
+        display: none;
+      }
+
+      .messages {
+        padding: 14px;
+        overflow-x: hidden;
+      }
+
+      .message {
+        grid-template-columns: 40px minmax(0, 1fr);
+      }
+
+      .hover-actions {
+        display: none;
+      }
+
+      .thread-card {
+        margin-left: 38px;
+        width: calc(100% - 38px);
+        max-width: none;
+      }
+
+      .thread-card::before {
+        left: -24px;
+        width: 18px;
+      }
+
+      .composer {
+        padding: 12px;
+      }
+
+      .composer-box {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .composer-box input {
+        min-width: 0;
+      }
+
+      #slash-thread {
+        grid-column: 1 / -1;
+        width: 100%;
+        padding: 8px 9px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .dropdown {
+        right: -8px;
+        width: min(340px, calc(100vw - 24px));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="rail" aria-label="Servers">
+      <div class="server active">F</div>
+      <div class="server">B</div>
+      <div class="server">D</div>
+    </aside>
+
+    <aside class="sidebar" aria-label="Channels and threads">
+      <div class="community">
+        <h1 id="community-name">Fluxer Design</h1>
+        <button type="button" id="clear-rollout">Open community menu</button>
+        <button type="button" class="rollout" id="rollout">
+          <strong>Enable threads for your members!</strong>
+          <span>Clicking the prompt or community name clears this rollout notice.</span>
+        </button>
+      </div>
+
+      <nav class="channels">
+        <div class="section-label">General</div>
+        <button class="channel active" type="button"><span>#</span><span>product-chat</span></button>
+        <button class="thread-row active" type="button"><span>t</span><span>Launch copy review</span><span class="chip">Joined</span></button>
+        <button class="thread-row preview" type="button" id="preview-row"><span>t</span><span>Composer shortcut</span><span class="chip preview">Preview</span></button>
+        <button class="thread-row" type="button"><span>t</span><span>Closed QA sweep</span><span class="chip closed">Closed</span></button>
+        <button class="channel" type="button"><span>#</span><span>api-design</span></button>
+        <button class="channel" type="button"><span>#</span><span>moderation</span></button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-button" type="button" aria-label="Thread channel">t</button>
+        <div class="top-title">
+          <strong id="top-title">Launch copy review</strong>
+          <span>#product-chat in Fluxer Design</span>
+        </div>
+        <span class="chip" id="top-chip">Joined</span>
+        <div class="top-actions">
+          <button class="icon-button" type="button" aria-label="Pinned messages">p</button>
+          <button class="icon-button active" type="button" id="thread-browser-button" aria-label="Open thread browser">t</button>
+          <button class="icon-button" type="button" aria-label="Favorites">f</button>
+          <button class="icon-button" type="button" id="admin-mode">Admin</button>
+          <div class="dropdown" id="thread-browser" aria-label="Thread browser">
+            <h3>Threads in product-chat</h3>
+            <button class="thread-list-row" type="button" data-thread="Launch copy review" data-state="Joined">
+              <div class="avatar">M</div>
+              <div>
+                <strong>Launch copy review</strong>
+                <span>Mira: final headline needs one more pass.</span>
+              </div>
+              <span class="chip">Open</span>
+            </button>
+            <button class="thread-list-row" type="button" data-thread="Composer shortcut" data-state="Preview">
+              <div class="avatar">J</div>
+              <div>
+                <strong>Composer shortcut</strong>
+                <span>Jules: /thread should preserve the current channel.</span>
+              </div>
+              <span class="chip preview">Preview</span>
+            </button>
+            <button class="thread-list-row" type="button" data-thread="Closed QA sweep" data-state="Closed">
+              <div class="avatar">A</div>
+              <div>
+                <strong>Closed QA sweep</strong>
+                <span>Ari: reopened only by message or moderator action.</span>
+              </div>
+              <span class="chip closed">Closed</span>
+            </button>
+            <button class="thread-list-row" type="button" data-thread="Incident archive" data-state="Archived">
+              <div class="avatar">S</div>
+              <div>
+                <strong>Incident archive</strong>
+                <span>Sam: retained for audit, normal reopen disabled.</span>
+              </div>
+              <span class="chip archived">Archived</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <section class="messages" aria-label="Messages">
+        <article class="message focused">
+          <div class="avatar">M</div>
+          <div>
+            <h2>Mira <time>10:42</time></h2>
+            <p>The launch note is almost ready. I want a narrow side discussion on the headline so we do not bury the rest of the channel.</p>
+            <div class="hover-actions" aria-label="Message actions">
+              <button type="button" title="Reply">r</button>
+              <button type="button" title="Start new thread" id="start-thread">t</button>
+              <button type="button" title="Forward">f</button>
+              <button type="button" title="More actions" id="menu-thread">...</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="thread-card">
+          <div class="row">
+            <strong>Launch copy review</strong>
+            <span class="chip">Joined</span>
+          </div>
+          <p>Mira: final headline needs one more pass before the announcement is queued.</p>
+          <div class="row">
+            <button class="primary" type="button" id="open-thread">Open thread</button>
+            <button class="secondary" type="button" id="leave-preview">Leave thread</button>
+          </div>
+        </article>
+
+        <article class="message">
+          <div class="avatar">J</div>
+          <div>
+            <h2>Jules <time>10:45</time></h2>
+            <p>For the keyboard path, the `/thread` command should open the same modal but without a parent message preview.</p>
+          </div>
+        </article>
+
+        <article class="thread-card">
+          <div class="row">
+            <strong>Composer shortcut</strong>
+            <span class="chip preview">Preview</span>
+          </div>
+          <p>Jules: `/thread` should preserve the current channel and let users name the thread before creation.</p>
+          <div class="row">
+            <button class="primary" type="button" id="join-preview">Join thread</button>
+            <button class="secondary" type="button" id="click-away">Click away</button>
+          </div>
+        </article>
+      </section>
+
+      <footer class="composer">
+        <div class="composer-box">
+          <span class="slash-hint">/thread</span>
+          <input id="composer-input" aria-label="Message composer" value="" placeholder="Message #product-chat">
+          <button class="secondary" type="button" id="slash-thread">Start from command</button>
+        </div>
+      </footer>
+    </main>
+
+    <aside class="inspector" aria-label="Design notes">
+      <section class="panel">
+        <h3>Desktop contract</h3>
+        <ul>
+          <li>Thread icon appears between reply and forward.</li>
+          <li>Existing thread starters switch copy to Join thread.</li>
+          <li>Preview sidebar rows disappear when the user leaves the route.</li>
+        </ul>
+      </section>
+      <section class="panel">
+        <h3>State examples</h3>
+        <div class="state-grid">
+          <div class="state-card"><strong>Open</strong><span>Normal participation, persistent for joined users.</span></div>
+          <div class="state-card"><strong>Preview</strong><span>Temporary route state until the user joins.</span></div>
+          <div class="state-card"><strong>Closed</strong><span>Can reopen by sending or moderator action.</span></div>
+          <div class="state-card"><strong>Archived</strong><span>Moderator-controlled history, no normal reopen.</span></div>
+        </div>
+      </section>
+      <section class="panel">
+        <h3>Admin safety</h3>
+        <p>ThreadID lookup must show parent channel, thread name, creator, and community before browsing messages.</p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="admin" id="admin-screen" aria-label="Admin prototype">
+    <div class="admin-shell">
+      <button class="secondary" type="button" id="back-to-app">Back to desktop thread view</button>
+      <div class="admin-card">
+        <h2>Message tools</h2>
+        <div class="admin-row">
+          <strong>Lookup ID</strong>
+          <input id="lookup-input" value="thread_189247001">
+          <button class="primary" type="button" id="lookup-button">Browse Thread</button>
+        </div>
+        <div class="admin-row">
+          <strong>Resolved context</strong>
+          <span>Product Chat / Launch copy review / Thread started by Mira Chen in Fluxer Design</span>
+          <button class="secondary" type="button">Open audit</button>
+        </div>
+        <div class="admin-row">
+          <strong>Safety state</strong>
+          <span>Open thread, inherited permissions, bot lifecycle events enabled</span>
+          <button class="secondary" type="button">Browse messages</button>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h2>Community channel tree</h2>
+        <div class="tree">
+          <div class="tree-row category"><span>General</span><span>Category</span></div>
+          <div class="tree-row"><span>product-chat - channel_1001</span><span>Channel</span></div>
+          <div class="tree-row thread"><span>Launch copy review - thread_189247001</span><span>Thread</span></div>
+          <div class="tree-row thread"><span>Closed QA sweep - thread_189247442</span><span>Thread</span></div>
+          <div class="tree-row"><span>api-design - channel_1002</span><span>Channel</span></div>
+          <div class="tree-row category"><span>Operations</span><span>Category</span></div>
+          <div class="tree-row"><span>moderation - channel_1407</span><span>Channel</span></div>
+          <div class="tree-row thread"><span>Incident archive - thread_189249020</span><span>Thread</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <h2 id="modal-title">Start new thread</h2>
+      <div class="field">
+        <label for="thread-name">Thread name</label>
+        <input id="thread-name" value="Headline review">
+      </div>
+      <div class="field">
+        <label for="thread-duration">Keep open for</label>
+        <select id="thread-duration">
+          <option>7 days</option>
+          <option>24 hours</option>
+          <option>30 days</option>
+          <option>No scheduled close</option>
+        </select>
+      </div>
+      <div class="field" id="parent-preview">
+        <label>Starting message</label>
+        <div class="preview-box">Mira: The launch note is almost ready. I want a narrow side discussion on the headline...</div>
+      </div>
+      <div class="error" id="modal-error"></div>
+      <div class="modal-actions">
+        <button class="secondary" type="button" id="cancel-modal">Cancel</button>
+        <button class="primary" type="button" id="create-thread">Create thread</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById("modal-backdrop");
+    const parentPreview = document.getElementById("parent-preview");
+    const modalError = document.getElementById("modal-error");
+    const threadName = document.getElementById("thread-name");
+    const browser = document.getElementById("thread-browser");
+    const previewRow = document.getElementById("preview-row");
+    const topTitle = document.getElementById("top-title");
+    const topChip = document.getElementById("top-chip");
+    const app = document.getElementById("app");
+    const admin = document.getElementById("admin-screen");
+
+    function openModal(withParent) {
+      parentPreview.style.display = withParent ? "grid" : "none";
+      modalError.textContent = "";
+      threadName.value = withParent ? "Headline review" : "New channel thread";
+      modal.classList.add("open");
+      threadName.focus();
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+    }
+
+    function setThread(title, state) {
+      topTitle.textContent = title;
+      topChip.textContent = state;
+      topChip.className = "chip";
+      if (state === "Preview") topChip.classList.add("preview");
+      if (state === "Closed") topChip.classList.add("closed");
+      if (state === "Archived") topChip.classList.add("archived");
+    }
+
+    document.getElementById("start-thread").addEventListener("click", () => openModal(true));
+    document.getElementById("menu-thread").addEventListener("click", () => openModal(true));
+    document.getElementById("slash-thread").addEventListener("click", () => openModal(false));
+    document.getElementById("cancel-modal").addEventListener("click", closeModal);
+    document.getElementById("create-thread").addEventListener("click", () => {
+      if (!threadName.value.trim()) {
+        modalError.textContent = "Name your thread before creating it.";
+        return;
+      }
+      setThread(threadName.value.trim(), "Joined");
+      closeModal();
+    });
+
+    document.getElementById("thread-browser-button").addEventListener("click", () => {
+      browser.classList.toggle("open");
+    });
+
+    document.querySelectorAll(".thread-list-row").forEach((row) => {
+      row.addEventListener("click", () => {
+        setThread(row.dataset.thread, row.dataset.state);
+        browser.classList.remove("open");
+      });
+    });
+
+    document.getElementById("join-preview").addEventListener("click", () => {
+      previewRow.classList.remove("preview");
+      const chip = previewRow.querySelector(".chip");
+      chip.textContent = "Joined";
+      chip.className = "chip";
+      setThread("Composer shortcut", "Joined");
+    });
+
+    document.getElementById("click-away").addEventListener("click", () => {
+      previewRow.classList.add("hidden");
+      setThread("product-chat", "Joined");
+    });
+
+    document.getElementById("leave-preview").addEventListener("click", () => {
+      setThread("product-chat", "Joined");
+    });
+
+    document.getElementById("open-thread").addEventListener("click", () => {
+      setThread("Launch copy review", "Joined");
+    });
+
+    document.getElementById("clear-rollout").addEventListener("click", () => {
+      document.getElementById("rollout").classList.add("hidden");
+    });
+
+    document.getElementById("rollout").addEventListener("click", () => {
+      document.getElementById("rollout").classList.add("hidden");
+    });
+
+    document.getElementById("admin-mode").addEventListener("click", () => {
+      app.classList.add("hidden-app");
+      admin.classList.add("open");
+    });
+
+    document.getElementById("back-to-app").addEventListener("click", () => {
+      admin.classList.remove("open");
+      app.classList.remove("hidden-app");
+    });
+
+    document.getElementById("lookup-input").addEventListener("input", (event) => {
+      const button = document.getElementById("lookup-button");
+      button.textContent = event.target.value.startsWith("thread_") ? "Browse Thread" : "Browse Channel";
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeModal();
+        browser.classList.remove("open");
+      }
+    });
+  </script>
+</body>
+</html>
